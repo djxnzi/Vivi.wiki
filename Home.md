@@ -75,19 +75,7 @@ Reflection, compilation and custom memory management are also not implemented as
 
 Batteries are not included, but if you view Vivi as a Forth style extensible language, it's fully featured with batteries included. /j
 
-## Why Vivi
-
-For the game I'm developing, Xenocyte, I need a fully controllable low level environment with mod support. I could build the engine in C++ and embed a Lua api into it, but for as good of a language as Lua is, I genuinely hate working with it. I hate its syntax, I hate its weird rules, I hate how loose it is. I have the same opinion of C/C++ and a lot of other languages, where they do a lot right, but I don't like working in those environments and never really have.
-
-C is great, but it's a 50 year old language that's so outdated it's missing almost every modern convenience we have in programming today. You can figure it out and write wrappers and work with its weird macro system to extend it, but it's hard to maintain. C++ is may be my favorite mainstream language, because I generally use it as a sugary C superset, but it's also riddled with as many problems as PHP and it encourages awful, messy, sloppy, unreadable garbage code and I hate it for that.
-
-I love Go's concept and syntax and design, but it's garbage collected and a nonstarter for game dev. Rust and Zig are just no thank you, and any scripting language is also a no-go for developing a 3d engine from scratch as well because of the performance overhead.
-
-That would leave Odin and Jai, but Jai's not out yet at the time of writing this, and for as good of a language as Odin is (genuinely it's one of the best available right now), it's full of so many little "Bill knows best" catch 22's that I find myself arguing with GingerBill through the language as I work with it. No hate to the man, but I'm as opinionataed as him when it comes to language design.
-
-So I said fuck it, I'll write my own. Something like this isn't necessarily fully focused on game development either. It being able to be scripted means I can also generate a lot of stuff with it that I'd traditionally use python for, and I can make discord bots and small programs in it as well. And if it's made right, being able to interop into C means that it can be a general purpose systems lang as well.
-
-## So what is Vivi, as of right now
+## What Vivi is, as of right now
 
 Vivi is about 50% feature complete. The core language is mostly done, but FFI and compilation are more than double the current work already put into it. It's currently only interpreted through an AST walker, and it's lightning fast if our benchmarking is accurate, still with room for improvement.
 
