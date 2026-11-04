@@ -1,3 +1,11 @@
+## Contents
+
+- [Home](https://github.com/djxnzi/Vivi/wiki/Home)
+
+- [i. Overview](https://github.com/djxnzi/Vivi/wiki/i.-Overview)
+
+- [ii. Builtins](https://github.com/djxnzi/Vivi/wiki/ii.-Builtins)
+
 ## Getting Started
 
 > [!NOTE]
