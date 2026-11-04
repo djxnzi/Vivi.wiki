@@ -158,7 +158,7 @@ q := p                              // Copying a pointer copies the address -- b
 To work through a pointer, keep the pointer and deref at the point of use. Dereferencing into a binding gives you a duplicate, because := copies arrays/structs like any other assignment:
 
 ```c
-ap2 := ap*                          // (deref at point of use)
+ap2 := ap                           // auto deref at point of use
 _set(ap2*, 0, 9)
 
 copy := ap*                         // writes into a duplicate, original untouched
