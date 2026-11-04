@@ -2,7 +2,7 @@
 
 This part is **extremely** underspec'd and is mostly just a list of functions. This will be improved in the future.
 
-#### ``_base.vivi`` defaults, from ``src/builtins.c``.
+#### `src/builtins.c
 
 ```c
 _write(fd, string) -> i32
@@ -44,6 +44,43 @@ wrong count -> builtin_arity
 builtins are ``::`` names, redeclaring one in any scope -> reserved callable, not usable as values, a bare ``_write`` is undefined.
 
 Wrap them in a function to pass it around and make it visible everywhere, including namespaced imports. They aren't exported through a module's namespace.
+
+#### _base.vivi
+This file is auto included in every program and needs no #import
+```c
+exit(code)
+panic(str)
+timestamp()
+traceback()
+rand()
+seed(n)
+hash(str)
+
+bool(v)
+i8(v)
+i16(v)
+i32(v)
+i64(v)
+u8(v)
+u16(v)
+u32(v)
+u64(v)
+f32(v)
+f64(v)
+rune(v)
+string(v)
+cast(*v, type)
+
+#method len()
+#method char_at(i)
+#method push(v)
+#method pop()
+#method empty()
+#method add(i, v)
+#method take(i)
+#method sort()
+
+```
 
 #### Io
 ```c
