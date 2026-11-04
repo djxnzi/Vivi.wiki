@@ -158,8 +158,11 @@ q := p                              // Copying a pointer copies the address -- b
 To work through a pointer, keep the pointer and deref at the point of use. Dereferencing into a binding gives you a duplicate, because := copies arrays/structs like any other assignment:
 
 ```c
-ap2 := ap ; _set(ap2*, 0, 9)         // writes through to the original                                      // (deref at point of use)
-copy := ap* ; _set(copy, 0, 9)       // writes into a duplicate, original untouched
+ap2 := ap*                          // (deref at point of use)
+_set(ap2*, 0, 9)
+
+copy := ap*                         // writes into a duplicate, original untouched
+_set(copy, 0, 9)
 ```
 
 Scalars are unaffected. ``y := p*`` on an i32 copies the int, which is what you want.
