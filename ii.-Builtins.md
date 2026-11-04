@@ -2,7 +2,7 @@
 
 This part is **extremely** underspec'd and is mostly just a list of functions. This will be improved in the future.
 
-#### `src/builtins.c
+#### src/builtins.c
 
 ```c
 _write(fd, string) -> i32
