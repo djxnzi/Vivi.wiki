@@ -102,7 +102,6 @@ printf(...)                      // %x (int)
                                  // %d (double)
                                  // %s (string)
                                  // %c (rune)
-                                 // % (escape)
 
 // These go through stderr
 eprint(...)                      // No newline
@@ -111,7 +110,6 @@ eprintf(...)                     // %x (int)
                                  // %d (double)
                                  // %s (string)
                                  // %c (rune)
-                                 // % (escape)
     
 // File handling
 file_exists(path) -> bool
