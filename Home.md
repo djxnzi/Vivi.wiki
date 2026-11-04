@@ -1,9 +1,10 @@
 ## Contents
 
 - [Home](https://github.com/djxnzi/Vivi/wiki/Home)
-
+- [LICENSE](https://github.com/djxnzi/Vivi/blob/main/LICENSE)
+- [CONTRIBUTING](https://github.com/djxnzi/Vivi/blob/main/CONTRIBUTING.md)
+---
 - [i. Overview](https://github.com/djxnzi/Vivi/wiki/i.-Overview)
-
 - [ii. Builtins](https://github.com/djxnzi/Vivi/wiki/ii.-Builtins)
 
 ## Getting Started
@@ -16,6 +17,25 @@ Currently the only way to get Vivi is through building from [source](https://git
 As of right now, Vivi only supports ``Linux x86-64/AMD64``.
 
 ``C++17``,  ``g++`` and your distros native build tools should be the only dependencies required to get Vivi up and running. If that's wrong, please make a git issue.
+
+If you're on NixOS, Xansi has provided a flake.
+
+```
+to install the current version of vivi on nixos you add it to your flake and in configuration module.
+flake.nix of your system config
+
+inputs.vivi.url = "github:djxnzi/vivi";
+
+in your configuration module (make sure `inputs` is passed via specialArgs)
+
+environment.systemPackages = [
+  inputs.vivi.packages.${pkgs.system}.default
+];
+```
+
+---
+
+Syntax Highlighting is available for [vscode](https://marketplace.visualstudio.com/items?itemName=JulianKylander.vivi) and [tree-sitter](https://github.com/jkylander/tree-sitter-vivi), courtesy of [jkylander](https://github.com/jkylander).
 
 ## What is Vivi
 A statement up front: Vivi is an experimental work in progress, it's not a finished or stable language. Currently it's only interpreted with an AST walker, and many feataures aren't implemented. You should expect bugs and quirks that will hopefully be ironed out in the near future.
