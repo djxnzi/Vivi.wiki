@@ -1,0 +1,597 @@
+## Overview
+
+### Hello, World
+
+Convention is Hello, Black Mage!
+
+```c
+#import "Io" // Needed for print()
+print("Hello, Black Mage!")
+```
+
+That's it. That's a complete Vivi program, you don't need a main() loop. The script doesn't even need to be called main.vivi, running ``vivi .`` from the project root will tell Vivi to find the first available script in the directory. Vivi does search for and use a main.vivi and a main() entrypoint if they're available, but it doesn't need it.
+
+Currently you have to import the "Io" library for printing, but I'm debating whether or not to include it in the autoloaded _base.vivi library to make it available by default. Please let me know how you feel about it in [this git issue](https://github.com/djxnzi/Vivi/issues/6).
+
+> [!NOTE]
+Important: Vivi is not a no ; language. Semicolons optional and useful in single line statements.
+
+## Declarations
+
+Type annotation is entirely optional, meaning you can just declare a variable and Vivi will determine what type it is automagically through its inferrence system.
+
+```c
+foo := "bar"        // bar is inferred as a string
+```
+
+If you prefer explicitness, or if Vivi is reading something wrong, you can introduce type annotation into your program.
+
+```c
+i32 foo := 1         // i32 is a 32-bit integer
+```
+
+You can do a bare declaration like so, leaving the value null:
+```c
+i32 foo
+```
+
+There's a few options for type coersion/casting, and some escape hatches for operations in string literals as well.
+
+```c
+foo :: "string"
+bar :: 10
+
+i32(bar)               // Typecast to an i32
+string(bar)            // Typecast to a string
+    
+foobar :: foo ~ bar    // ~ is the concatenation operator
+// Output: string10
+    
+// String interpolation, +-*/% is always math, ~ is always concatenation
+print("{bar + bar}, {foo~bar}")
+// Output: 20, string10
+    
+x := 10
+y := "11"
+z := x + y
+// Output is 21, y was coerced into an int
+```
+
+## Reassignment
+
+Use ``=`` to reassign a value. Variables must first be declared before reassignment.
+```c
+i32 foo                 // or i32 foo := 0 to give it a default value
+foo = 5
+```
+
+## Types, Operators and Keywords
+
+Typically in languages that use this syntax (Jai, Odin, Zig), ``::`` is immutable comptime declaration, and when used top level is order independent. Since Vivi doesn't really have a traditional "comptime", ``::`` is *proctime* sugar for immutable declaration, whereas ``:=`` is sugar for mutables. You can think of them as the exact same thing though, since they functionally operate the same.
+
+Types:
+```c
+rune                    // Same as a char
+string                  // Native string type
+bool                    // 0/1, true/false
+i8, i16, i32, i64       // Signed integer, no "long" type yet
+u8, u16, u32, u64       // Unsigned integer
+f32, f64                // Doubles, true floats are hard to implement
+```
+
+You can alias a type easily by assigning a variable to that type. ``int`` and ``float`` are default aliases.
+```c
+int := i32
+float := f32
+```
+
+> [!NOTE]
+Type widths are currently broken, so expect weird truncation and negatives when converting type sizes. Will be fixed soon, still need to track down where the bug is.
+
+`in`, `not`, `and`, `or` are also implemented, with not/and/or being alternatives to `!=`, `&&`, `||`. `in` is a keyword used to see if a value is in an array/struct.
+
+On top of that, there's also the typical `=, ==, !, +, -, *, /, %, +=, -=, *=, /=, %=, ++, --, x?y:z (ternary), .. (slice), | (union), >, >=, <, <=` as well as some bitwise operators `&, | (fallback operator, and doubles as bitwise or on context), ^, <<, >>, ~, ~=` etc.
+
+`~` Is used for concatenation,, and you can additionally use `~=` to avoid the verboseness of something like
+```c
+string a := "Thing1"
+string b := "Thing2"
+a = a ~ b             // Thing1Thing2
+
+// Use ~= instead
+a ~= b                // Same result, Thing1Thing2
+```
+
+## Comments
+
+Vivi has 4 different comment styles, use whichever one you want.
+
+```clike
+#
+;;
+//
+/* ... */
+```
+
+## Arrays, tables & Data Structures
+
+Arrays work like Lua tables, the one thing I actually *do* like about lua. They're 0 indexed and can nest.
+
+```c
+t := []                             // Empty array instantiation
+t := ["apple", "banana", "orange"]  // Populate an array
+t[0]                                // Returns apple
+
+t := ["key": [1, 2, 3], 4, 5]       // Populate a nested array
+t[0]                                // 4
+t[1]                                // 5
+t["key"]                            // [1,2,3]
+t["key", 0]                         // Chains into the first index of "key" (1), works for nests
+t[0, 1] or t[x, y]                  // Call by index or with another var for index/value
+
+t["key"].add(0, val)                // Insert val at specified index
+t["key"].take(0)                    // Removes the specified entry
+t["key"].push(val)                  // Pushes val at the end of "key":[1,2,3] to become [1,2,3,val]
+t["key"].pop()                      // Removes last entry
+t["key"].sort()                     // Sorts sequentially
+t.empty()                           // Dumps everything from t, resizes to 0
+
+i32[10] t                           // Sized array decl
+i32[10] t := 0                      // Scalar initializer fills every slot with a copy of it
+i32[10] t := [1,2,3]                // Array initializer also fills every slot (whole array, deep-copied per slot) — not spread across indices
+```
+
+## Pointers & References
+
+```c
+i32 *p := &x                        // Pointer decl, init from an existing value's address
+Vec2 *vp                            // Bare pointer decl, pointee type checked on later assignment
+&x  &arr[0]  &v.field               // address-of a variable, array element, or struct field
+p*                                  // Dereference read
+p* = 6  p* += 4                     // Dereference write, mutates in place, all compound ops
+p = &z                              // Rebinds p itself, different statement entirely from p* = 6
+vp.x  vp.x = 42                     // Auto-deref on field access through a pointer-typed variable
+p == q                              // Pointer identity, true when both address the same slot
+q := p                              // Copying a pointer copies the address -- both reach the same slot
+```
+
+To work through a pointer, keep the pointer and deref at the point of use. Dereferencing into a binding gives you a duplicate, because := copies arrays/structs like any other assignment:
+
+```c
+ap2 := ap ; _set(ap2*, 0, 9)         // writes through to the original                                      // (deref at point of use)
+copy := ap* ; _set(copy, 0, 9)       // writes into a duplicate, original untouched
+```
+
+Scalars are unaffected. ``y := p*`` on an i32 copies the int, which is what you want.
+
+## Enums
+```c
+enum Color {                        // Auto-increment from 0 or explicit values
+    Red,
+    Green,
+    Blue
+}
+
+Color.Red   // 0
+Color.Green // 1
+Color.Blue  // 2
+```
+
+## Mass type declaration blocks
+A Vivi original
+```c
+u32 {
+    a := 1
+    b := 2
+    c := 3
+}
+```
+
+## Structs
+```c
+struct Vec2 {           // Typedef type constructor
+    i32 x: 0,           // Type declaration is optional, interpreter will infer
+    i32 y: 0
+}
+v := Vec2(10, 20)
+v.x = 10
+v.y = 20
+    
+// Struct/array assignment is copy on assign by default
+a := Vec2(1, 2)
+b := a
+b.x = 99
+print(a.x)              // 1
+print(b.x)              // 99, copies from source but mutable
+```
+
+## Struct Methods
+```c
+// Structs can be declared with {}, no struct keyword needed
+My_Struct := {
+    a: "blep",
+    my_fn: () {
+        print(self.a)
+    }
+}
+
+My_Struct.my_fn() // returns "blep"
+```
+
+## Control Flow
+#### If statements
+```c
+if () {...}
+    
+if () {
+    ...
+} else if () {
+    ...
+} else () {
+    ...
+}
+```
+
+#### Single line If statements, braces optional
+```c
+if x print("y")
+```
+
+#### If as expression
+Returns a value without a `return` keyword
+```c
+msg :=  if hp > 50 { "good" } 
+        else if hp > 20 { "bad" } 
+        else { "almost dead" }
+```
+
+#### While loops
+```c
+while true {...}
+
+i := 1
+while i < 100 {
+    i++
+}
+```
+
+#### Versatile For loops
+```c
+for 0..10 {...}                // .. Slices, 0 to 10
+for 0..var {...}
+for i := 0; i < 10; i++ {...}  // C Style
+for i, name in array {...}
+for v in array {}              // values only, no index
+for i in 0..n {}               // named var bound to each int in the range
+for key, value in struct { 
+    print("{key} = {value}")
+}
+```
+
+#### Break & Continue
+```c
+for i := 0; i <= 10; i++ {
+    if i == 5 continue
+    for j := 0; j <= 10; j++ {
+        if j == 5 break
+    }
+}
+```
+
+#### Local/Static
+```c
+local           // eg: local i32 x := 0 <-- bound in {} scopes, discarded when exited
+static          // eg: static i32 x := 0 <-- declare once, ignore redeclarations, typical static behavior
+```
+
+#### Switch Statements
+```c
+switch x {
+    default:
+    "1":
+        ...
+
+    2:
+        ...
+}
+
+// Slices in switch statements cus idk why no lang has thought of that
+switch x {
+    0..3:
+        ...
+    
+    4:
+        ...
+}
+
+// Fallthroughs
+switch x {
+    1:
+        print("blep")
+        fallthrough // contniues to 2
+    2:
+        print("fell through")
+}
+
+switch x in arr {
+    1:
+    2:
+}
+```
+
+## Assertions
+```c
+x := "blep"
+    
+if (x == string) {
+    print("x is a string")
+}
+
+switch x {
+    i32:            // Int
+    f32:            // Float
+    string:         // String
+    default:        // Unchecked type
+}
+```
+
+## Try/Catch
+```c
+try {
+    // do something
+} catch (err) {
+    print(err) // Prints error and proceeds normally, doesn't crash unless panic() in catch
+}
+```
+
+## Defer
+Last in, first out, go style. Future updates will allow for a deferred block statement.
+```c
+defer fn()
+```
+
+> [!NOTE]
+> Defer currently doesn't capture its environment, so there's a lot of issues with top level defers and defers in imports right now.
+
+## Functions, Methods & Lambdas
+
+#### Immutable functions
+```c
+name :: () {...}
+```
+
+#### Mutable/overwritable functions
+```c
+name := () {...}
+```
+
+#### Anonymous functions
+Simply called like so, will autofire.
+```c
+(){}
+```
+
+#### Default args
+```c
+name :: (a := "test", b := 1) {...}
+```
+
+#### Type Annotations in function headers
+```c
+name :: (f32 x, rune y) {...}
+```
+
+You can mix type annotations with default arguments
+```c
+name :: (f32 x := 1.0, rune y := "a") {...}
+```
+
+#### Return types
+Functions are annotated for their return type and are optional. Use ``void`` for no return type. If a return type is declared, that type is enforced in the actual function return. You can also define a custom return type, like a Vec2.
+
+```c
+bool name :: () {
+    return true
+}
+```
+
+#### Multiple/fallback return types and destructuring
+Use [] to create an array of return types. This is experimental and will be expanded in the future.
+```c
+// Currently limited to 2 for testing
+[i32, i32] name :: () {
+    return 1, 2
+}
+
+// Fallback
+[i32 | string] name :: () {
+    return "hi"        // If not given an i32, it accepts a string
+}
+```
+
+```c
+[i32, i32] divmod :: (a, b) {
+    return a / b, a % b
+}
+x, y := divmod(7, 2)      // x = 3, y = 1
+
+Point := { x: 10, y: 20 }
+px, py := Point            // px = 10, py = 20
+```
+
+#### Private Functions
+Functions embedded into other functions are private by default, but lazily and can be accessed externally. This is experimental and may be deprecated in future versions.
+
+```c
+pub :: () {
+    priv := (){}              // priv is private to that call frame, not visible by bare name outside it
+}
+
+pub().priv()                    // chained call reaches the private fn from that specific invocation
+
+h := pub();                     // same access through a stored reference, not copy
+h.priv()
+```
+
+#### Closures
+Closures made inside a loop capture that iteration's value, and use Go's fix. This one isn't fully tested so I'm not comfortable saying this works perfectly yet.
+
+```c
+fns := []
+for i := 0; i < 3; i++ {
+    fns.push(() { return i })
+}
+print(fns[0]())   // 0
+print(fns[1]())   // 1
+```
+
+#### argc/argv provided as program arguments
+```c
+vivi .  --int="2"
+void main :: (argc, argv) {...}
+// Variable "int" with a value of 2 accessible in argv
+```
+
+#### Variadic Functions
+Use ``...`` to signal variadics to Vivi. ``argc`` and ``argv`` are implicit in variadics.
+```c
+void f :: (...) {
+    print("arg count: " ~ argc)
+    for 0..argc {
+        print("arg value: " ~ argv[i])
+    }
+}
+```
+
+Variadics can be annotated to make all values in that variadic the specified type.
+
+```c
+void f :: (i32 ...) {...}
+```
+
+---
+
+### Methods
+You can define a method as a chained accessor using the ``#method`` directive.
+
+Methods use an implicit ``self`` to mutate the variable the method is acting on, and can be promoted to and demoted from a method on reassignment. ``self`` does NOT mean these are objects, it's just self referential shorthand.
+
+Parentheses are also optional if the method doesn't take any arguments.
+
+eg: ``var.double()`` can be used as ``var.double`` if ``#method double`` takes no arguments.
+
+```c
+#method double :: () {
+    return self *= 2
+}
+
+#method add :: (n) {
+    a := self
+    return a += n
+}
+
+a := 5
+a.double        // a is now 10, parens optional if no argument is needed
+a.add(3)        // a is now 13
+
+a := 1
+a.double        // acceptable, returns 2
+b := 5.double   // acceptable, returns 10
+
+test :: () {
+    return 5
+}
+test().double   // Should parse as (test()).double and return as 10
+test.double     // Runtime error, function values have no methods
+
+// This SHOULD work, but struct return types aren't tested
+struct test :: () {
+    return struct {
+        i32 x: 0,
+        i32 y: 0
+    }
+}
+test().x.double     // Parse error because x would be a private variable
+
+a := test()         // Do it like this
+a.x.double
+```
+
+---
+
+### Lambdas
+
+Examples
+```c
+arr := [(){...}, (){...}]                               // array of handlers / dispatch tables
+actions[Op.Update]()                                    // enum index into dispatch table
+{log: (msg){...}, warn: (msg){...}}                     // struct method fields / mixin building
+each(arr, (x) { print(x) })                             // passed as argument to higher-order functions
+map(arr, (n) { return n * 2 })                          // map/filter/reduce via fn args
+log := if debug { (m){print(m)} } else { (m){} }        // if-as-expression yields fn values
+tasks := [(){return compute()}]; tasks[0]()             // lazy/deferred computation
+```
+
+---
+
+### Directives
+
+#### #import
+> [!Note]
+> ``::`` hoisting is currently broken on imports, but they should still import and execute linearly and work more or less as expected. If you encounter undefined errors, this is why.
+
+Vivi differentiates standard library imports with project level imports if it detects ``(*/)*.vivi`` in the string. Vivi's standard library is included from ``/lib/core``.
+
+Import the standard library with as Uppercase.
+
+The current sstandard library includes:
+
+[Io](https://github.com/djxnzi/Vivi/blob/main/lib/core/io.vivi), [Sys](https://github.com/djxnzi/Vivi/blob/main/lib/core/sys.vivi), [Math](https://github.com/djxnzi/Vivi/blob/main/lib/core/math.vivi), [Time](https://github.com/djxnzi/Vivi/blob/main/lib/core/time.vivi) and [Strings](https://github.com/djxnzi/Vivi/blob/main/lib/core/strings.vivi).
+[_base.vivi](https://github.com/djxnzi/Vivi/blob/main/lib/core/_base.vivi) is autoloaded into every program, no need to import it.
+
+```c
+#import "Io"
+#import "libs/test.vivi"
+```
+
+All libraries are imported flat with global scope unless the "as" keyword is used
+```c
+#import "Strings" as s
+```
+
+No function overloading, but you can shadow library functions locally, or you can just hack it/patch it/delete it/replace it. I literally don't care how you use it, the core libs aren't sacred.
+```c
+#import "Math" as math
+
+// eg: math.pow()
+
+math.pow = () {
+    // whatever
+}
+```
+
+#### Phrases
+Phrases are used for grammar extension.
+
+```c
+#phrase [ret] name :: (sig) { body }
+#phrase i32 inc :: (i32 x) { return x + 1 }
+
+#phrase unless :: (cond, block body) { if !cond { return body } }
+unless COND {...}
+```
+
+A missing body is a parse error and produces no declaration.
+
+Phrases must be top level, defined as const, and are hoisted through proctime.
+
+## Shebang Support
+`#!/usr/bin/env vivi`
+
+## Command Line Arguments
+
+`vivi <...> --lexer` Outputs the lexical analysis.
+
+`vivi <...> --ast` Outputs the AST tree.
+
+`vivi --version` To print out the Vivi's version.
