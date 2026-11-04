@@ -75,4 +75,4 @@ It starts out high level, dynamic, inferred, and scripted by default, it doesn't
 
 Everything from there is opt in all the way down to low level, with everything being derived from a small irreducible backend surface. That means almost every function is derived from a small handful of buitlins, and all the implementation is extendable, hackable, and overwritable by design. That also means it's gradually typed (which really means optional type annotations with inferrence and coercion), both high/low level, and is currently only scripted.
 
-Please see the overview for the current language specification.
+Please see the [overview](https://github.com/djxnzi/Vivi/wiki/i.-Overview)for the current language specification.
