@@ -73,7 +73,7 @@ Its #proctime (currently unimplemented) works like #comptime, giving you full re
 
 Reflection, compilation and custom memory management are also not implemented as of yet.
 
-Batteries are not included, but if you view Vivi as a Forth style extensible language, it's a fully featured batteries included lang. /j
+Batteries are not included, but if you view Vivi as a Forth style extensible language, it's fully featured with batteries included. /j
 
 ## Why Vivi
 
