@@ -5,13 +5,12 @@
 Convention is Hello, Black Mage!
 
 ```c
-#import "Io" // Needed for print()
 print("Hello, Black Mage!")
 ```
 
 That's it. That's a complete Vivi program, you don't need a main() loop. The script doesn't even need to be called main.vivi, running ``vivi .`` from the project root will tell Vivi to find the first available script in the directory. Vivi does search for and use a main.vivi and a main() entrypoint if they're available, but it doesn't need it.
 
-Currently you have to import the "Io" library for printing, but I'm debating whether or not to include it in the autoloaded _base.vivi library to make it available by default. Please let me know how you feel about it in [this git issue](https://github.com/djxnzi/Vivi/issues/6).
+The reason ``print()`` works is because it's included in a _base.vivi library that's auto loaded on every program.
 
 > [!NOTE]
 Important: Vivi is not a no ; language. Semicolons optional and useful in single line statements.
