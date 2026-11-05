@@ -16,7 +16,7 @@ To install vivi, run
 ```
 git clone https://github.com/djxnzi/Vivi.git
 cd Vivi
-make install
+make install BUILD=release
 ```
 
 Vivi should then be accessible globally by running ``vivi``.
