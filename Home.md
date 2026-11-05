@@ -13,7 +13,10 @@
 Please keep in mind that Vivi is currently in extremely early alpha and is highly experimental. A lot of this can and will change.
 
 Currently the only way to get Vivi is through building from [source](https://github.com/djxnzi/Vivi). We're working on demoing packages and install scripts, but until then you'll want to ``build.sh`` from the repo root, then run
-``cp build/vivi /usr/bin && cp -r lib/* /usr/lib/vivi``. This should make Vivi's interpreter globally accessible.
+
+``cp build/vivi /usr/bin && cp -r lib/* /usr/lib/vivi``.
+
+This should make Vivi's interpreter globally accessible.
 
 As of right now, Vivi only supports ``Linux x86-64/AMD64``.
 
