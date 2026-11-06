@@ -16,7 +16,7 @@ As of right now, Vivi only supports ``Linux x86-64/AMD64``.
 
 ``C++17``,  ``g++`` and your distros native build tools should be the only dependencies required to get Vivi up and running. If that's wrong, please make a git issue.
 
-#### Linux Install
+#### Building from source
 ```
 git clone https://github.com/djxnzi/Vivi.git
 cd Vivi
