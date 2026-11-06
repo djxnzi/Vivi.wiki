@@ -12,20 +12,19 @@
 > [!NOTE]
 Please keep in mind that Vivi is currently in extremely early alpha and is highly experimental. A lot of this can and will change.
 
-To install vivi, run
+As of right now, Vivi only supports ``Linux x86-64/AMD64``.
+
+``C++17``,  ``g++`` and your distros native build tools should be the only dependencies required to get Vivi up and running. If that's wrong, please make a git issue.
+
+#### Linux Install
 ```
 git clone https://github.com/djxnzi/Vivi.git
 cd Vivi
 make install
 ```
 
-Vivi should then be accessible globally by running ``vivi``.
-
-As of right now, Vivi only supports ``Linux x86-64/AMD64``.
-
-``C++17``,  ``g++`` and your distros native build tools should be the only dependencies required to get Vivi up and running. If that's wrong, please make a git issue.
-
-If you're on NixOS, Xansi has provided a flake.
+#### NixOS Install
+[flake.nix](https://github.com/djxnzi/Vivi/blob/main/flake.nix) and [flake.lock](https://github.com/djxnzi/Vivi/blob/main/flake.lock) provided by [Xansi](https://github.com/XansiOnGit).
 
 ```
 to install the current version of vivi on nixos you add it to your flake and in configuration module.
@@ -40,9 +39,11 @@ environment.systemPackages = [
 ];
 ```
 
----
+Vivi should now be accessible globally by running ``vivi``.
 
-Syntax Highlighting is available for [vscode](https://marketplace.visualstudio.com/items?itemName=JulianKylander.vivi) and [tree-sitter](https://github.com/jkylander/tree-sitter-vivi), courtesy of [jkylander](https://github.com/jkylander).
+#### Syntax Highlighting
+
+Syntax Highlighting is available for [vscode](https://marketplace.visualstudio.com/items?itemName=JulianKylander.vivi) and [tree-sitter](https://github.com/jkylander/tree-sitter-vivi), courtesy of [jkylander](https://github.com/jkylander). These are currently outdated and not up to spec, but they'll do for now.
 
 ## What is Vivi
 A statement up front: Vivi is an experimental work in progress, it's not a finished or stable language. Currently it's only interpreted with an AST walker, and many feataures aren't implemented. You should expect bugs and quirks that will hopefully be ironed out in the near future.
