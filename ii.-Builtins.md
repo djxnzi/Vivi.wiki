@@ -32,7 +32,24 @@ _run(cmd) -> exit_code             // returns the exit code (128+signal if kille
 
 _get(v, i)
 _set(i, len, v) 
+
+_mmap(size) -> int                 // address, or null on failure
+_munmap(addr, size)
+_peek(addr) -> int                 // one byte, 0-255
+_poke(addr, byte)
+_memcpy(dst, src, n)
 ```
+
+_mmap(size)                        anonymous read/write memory straight from the OS; returns its address as an int
+
+_munmap(addr, size)                gives a region from _mmap back to the OS
+
+_peek(addr) / _poke(addr, byte)    read/write a single byte at an address
+
+_memcpy(dst, src, n)               copies n bytes (memmove, so overlapping regions are safe)
+
+These are raw and unchecked. A bad address segfaults the interpreter instead
+of raising a vivi error. Addresses are plain ints. Memory builtins are POSIX only (Linux/macOS).
 
 ``_get``/``_set`` are positional over every entry (``t[i]`` matches an int key first). ``_get`` on a string returns the byte as an int. ``_set`` past the end pads with null.
 
@@ -48,6 +65,10 @@ Wrap them in a function to pass it around and make it visible everywhere, includ
 #### _base.vivi
 This file is auto included in every program and needs no #import
 ```c
+malloc(size) -> int              // returns the address of a block of at least size bytes
+free(ptr)                        // currently a no-op, memory is not reused yet
+memcpy(dst, src, n)              // wrapper around _memcpy
+
 exit(code)
 panic(str)
 timestamp()
