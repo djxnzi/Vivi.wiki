@@ -22,24 +22,37 @@ git clone https://github.com/djxnzi/Vivi.git
 cd Vivi
 make install
 ```
-
 #### NixOS Install
-[flake.nix](https://github.com/djxnzi/Vivi/blob/main/flake.nix) and [flake.lock](https://github.com/djxnzi/Vivi/blob/main/flake.lock) provided by [Xansi](https://github.com/XansiOnGit).
+The Nix flake is maintained by [Xansi](https://github.com/XansiOnGit) at [XansiOnGit/vivi-flake](https://github.com/XansiOnGit/vivi-flake).
 
+To install the current version of vivi on NixOS, add it to the `flake.nix` of your system config:
+
+```nix
+inputs = {
+  vivi-src = {
+    url = "github:djxnzi/Vivi";
+    flake = false;
+  };
+
+  vivi = {
+    url = "github:XansiOnGit/vivi-flake";
+    inputs.nixpkgs.follows = "nixpkgs";
+    inputs.vivi-src.follows = "vivi-src";
+  };
+};
 ```
-to install the current version of vivi on nixos you add it to your flake and in configuration module.
-flake.nix of your system config
 
-inputs.vivi.url = "github:djxnzi/vivi";
+Then in your configuration module (make sure `inputs` is passed via `specialArgs`):
 
-in your configuration module (make sure `inputs` is passed via specialArgs)
-
+```nix
 environment.systemPackages = [
   inputs.vivi.packages.${pkgs.system}.default
 ];
 ```
 
-Vivi should now be accessible globally by running ``vivi``.
+Vivi should now be accessible globally by running `vivi`.
+
+To update, run `nix flake update` and rebuild.
 
 #### Syntax Highlighting
 
