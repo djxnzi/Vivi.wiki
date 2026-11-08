@@ -149,6 +149,75 @@ pipe(left, right)                // left | right; returns right's exit code
 redirect(cmd, path)              // cmd > path
 ```
 
+#### Json
+```c
+#import "Json"                   // lib/core/json.vivi
+
+json_parse(text) -> value        // returns null on bad input, see json_error()
+json_parse_strict(text) -> value // same, but panic()s on bad input (can't be caught)
+json_error() -> string           // message from the last json_parse, null if it succeeded
+json_stringify(v) -> string      // compact JSON
+json_pretty(v, indent) -> string // indented JSON, indent is a number of spaces (default 2) or a string
+
+Mapping
+
+object       -> array with string keys      doc["name"]
+array        -> array                       doc[0]
+string       -> string
+number       -> int, or f64 if it has a fraction or exponent
+true / false -> bool
+null         -> null
+
+doc := json_parse("{\"name\": \"vivi\", \"tags\": [\"a\", \"b\"]}")
+println(doc["name"])             // vivi
+println(doc["tags"][1])          // b
+```
+Going the other way, an array is written as an object when any of its keys isn't just its
+position, otherwise as an array. nan and inf are written as null.
+
+Errors
+
+panic() can't be caught, so json_parse simply doesn't use it. It returns null and sets the message
+json_error() gives back:
+
+    json: unterminated array (line 1, column 6)
+
+The message is reset on every json_parse call. Check json_error(), not the result: a JSON
+null and a failed parse both return null, and an empty array also compares equal to null.
+```c
+    doc := json_parse(text)
+    if json_error() != null {
+        eprintln(json_error())
+        exit(1)
+    }
+```
+Use json_parse_strict if you'd rather the script stop on bad input which was built in to use personally and now for testing.
+
+Limits and quirks right now.
+
+{} and [] both parse to an empty array, so {} is written back as [].
+Single-character string literals are runes in vivi, so a hand-written ["x": 1] has rune keys
+and is written as an array. Use keys of two or more characters. Keys from json_parse are
+always strings, so parsed data round-trips fine.
+json_parse("7") works, a single character is converted to a string first.
+Strings are bytes. \uXXXX escapes (including surrogate pairs) are encoded as UTF-8, and raw
+UTF-8 passes through untouched.
+Numbers keep 18 significant digits, longer integers become floats.
+Nesting is limited to 512 levels.
+
+I (Xansidev) am Not strict about:
+    leading zeros (01 parses as 1)
+    raw control characters inside strings
+    a BOM at the start of the text
+
+Internals
+
+Parser state is module-level (json_text, json_pos, json_err) because arrays are passed to
+functions by value. That means json_parse isn't reentrant. Every other json_ name in the
+file (json_at, json_fail, json_skip, json_hex4, json_utf8, json_string, json_number,
+json_literal, json_array, json_object, json_value, json_encode, json_quote, json_repeat) is
+an internal helper, and they're all visible globally once the lib is imported.
+
 #### Math
 ```c
 abs(x)
