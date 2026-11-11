@@ -200,10 +200,10 @@ b := .TOM
 
 If you try to access a selector that exists in multiple enums, runtime will crash cus it can't resolve two names. eg:
 ```
-[ERROR] Enum Error in tests/enum_selector_ambiguous.vivi
- 2 |  enum Names { Tom, Dick }
- 3 |  enum Cats { Tom, Felix }
- 4 |  x := .Tom
+[ERROR] Enum Error in main.vivi
+ 1 |  enum Names { Tom, Dick }
+ 2 |  enum Cats { Tom, Felix }
+ 3 |  x := .Tom
    |       ˆ '.Tom' matches more than one enum.
 ```
 
