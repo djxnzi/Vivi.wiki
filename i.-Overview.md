@@ -166,7 +166,9 @@ _set(copy, 0, 9)
 
 Scalars are unaffected. ``y := p*`` on an i32 copies the int, which is what you want.
 
-## Enums
+### Enums
+
+### Basic Usage
 ```c
 enum Color {                        // Auto-increment from 0 or explicit values
     Red,
@@ -177,6 +179,32 @@ enum Color {                        // Auto-increment from 0 or explicit values
 Color.Red   // 0
 Color.Green // 1
 Color.Blue  // 2
+```
+
+### Implicit Selectors
+
+Implicit selectors are enum literals. Proctime sorts and evaluates enums so that you can access their members without their name. They also resolve early in proctime, so they're order independent. They don't have to be capitalized, but it's an easy way to keep track of them.
+
+```
+early :: .HARRY
+
+enum Names {
+    TOM,
+    DICK,
+    HARRY
+}
+
+a :: .DICK
+b := .TOM
+```
+
+If you try to access a selector that exists in multiple enums, runtime will crash cus it can't resolve two names. eg:
+```
+[ERROR] Enum Error in tests/enum_selector_ambiguous.vivi
+ 2 |  enum Names { Tom, Dick }
+ 3 |  enum Cats { Tom, Felix }
+ 4 |  x := .Tom
+   |       ˆ '.Tom' matches more than one enum.
 ```
 
 ## Mass type declaration blocks
