@@ -166,7 +166,7 @@ _set(copy, 0, 9)
 
 Scalars are unaffected. ``y := p*`` on an i32 copies the int, which is what you want.
 
-### Enums
+## Enums
 
 ### Basic Usage
 ```c
