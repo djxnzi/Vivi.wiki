@@ -299,9 +299,9 @@ for key, value in struct {
 ```
 
 #### Free Iterator Values
-Copped from Jai, they use it/it_value, Vivi uses i/ix for simplicity.
+Copped from Jai, they use it/it_value, Vivi uses i/ix for simplicity. There is no depth checking, so nested for loops don't check i/ix.
 
-i is the index the for loop reads from the provided list. ix is the index's value.
+i is the index the for loop reads from the provided list. ix is the index's value. ix semantics are write through, meaning a change to ix reflects on the value that's intended to be edited in the actual thing you're looping over.
 
 ```c
 for Names {
