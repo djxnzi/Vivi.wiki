@@ -296,6 +296,19 @@ for i in 0..n {}               // named var bound to each int in the range
 for key, value in struct { 
     print("{key} = {value}")
 }
+
+## Free Iterator Values
+Copped from Jai, they use it/it_value, Vivi uses i/ix for simplicity.
+
+i is the index the for loop reads from the provided list. ix is the index's value.
+
+```c
+for Names {
+    println(i)              // Prints the index
+    println(ix)             // Prints the value
+}
+```
+
 ```
 
 #### Break & Continue
@@ -497,6 +510,20 @@ Variadics can be annotated to make all values in that variadic the specified typ
 
 ```c
 void f :: (i32 ...) {...}
+```
+
+To pass args around, use the `args` keyword, which is interchangeable with `argc` and `argv`.
+```c
+variadic :: (...) {
+    passthrough(args)
+}
+
+passthrough :: (...) {
+    println(argc) // or args[0]
+    for i := 0; i < argc; i++ {
+        println(argv[i]) // or args[1][i]
+    }
+}
 ```
 
 ---
