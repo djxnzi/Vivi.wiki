@@ -296,8 +296,9 @@ for i in 0..n {}               // named var bound to each int in the range
 for key, value in struct { 
     print("{key} = {value}")
 }
+```
 
-## Free Iterator Values
+#### Free Iterator Values
 Copped from Jai, they use it/it_value, Vivi uses i/ix for simplicity.
 
 i is the index the for loop reads from the provided list. ix is the index's value.
@@ -307,8 +308,6 @@ for Names {
     println(i)              // Prints the index
     println(ix)             // Prints the value
 }
-```
-
 ```
 
 #### Break & Continue
