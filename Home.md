@@ -2,7 +2,7 @@
 
 - [Home](https://github.com/djxnzi/Vivi/wiki/Home)
 - [LICENSE](https://github.com/djxnzi/Vivi/blob/main/LICENSE)
-- [CONTRIBUTING](https://github.com/djxnzi/Vivi/blob/main/CONTRIBUTING.md)
+- [CONTRIBUTING](https://github.com/djxnzi/Vivi/blob/main/docs/CONTRIBUTING.md)
 ---
 - [i. Overview](https://github.com/djxnzi/Vivi/wiki/i.-Overview)
 - [ii. Builtins](https://github.com/djxnzi/Vivi/wiki/ii.-Builtins)
