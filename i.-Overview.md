@@ -84,10 +84,7 @@ int := i32
 float := f32
 ```
 
-> [!NOTE]
-Type widths are currently broken, so expect weird truncation and negatives when converting type sizes. Will be fixed soon, still need to track down where the bug is.
-
-`in`, `not`, `and`, `or` are also implemented, with not/and/or being alternatives to `!=`, `&&`, `||`. `in` is a keyword used to see if a value is in an array/struct.
+`in`, `not`, `and`, `or` are also implemented, with not/and/or being alternatives to `!=`, `&&`, `||`. `in` is a keyword used to see if a value is in an array/struct. Python's `not in` is on the todo list.
 
 On top of that, there's also the typical `=, ==, !, +, -, *, /, %, +=, -=, *=, /=, %=, ++, --, x?y:z (ternary), .. (slice), | (union), >, >=, <, <=` as well as some bitwise operators `&, | (fallback operator, and doubles as bitwise or on context), ^, <<, >>, ~, ~=` etc.
 
