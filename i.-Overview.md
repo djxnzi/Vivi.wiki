@@ -399,7 +399,7 @@ if n in [1, 2, 3] == {
 ```
 
 ## Assertions
-A proper `assert()` keyword is going to be added eventually. For now, Vivi has type matching and `panic()` if you need it.
+A proper `assert()` function is going to be added eventually. For now, Vivi has type matching and `panic()` if you need it.
 
 ```jai
 x := "blep"
