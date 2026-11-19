@@ -165,9 +165,11 @@ Scalars are unaffected. ``y := p*`` on an i32 copies the int, which is what you 
 
 ## Enums
 
+Enums are auto enumerated structs in the back end, but they function like regular enums. If no values are supplied to any member, or all values are signed/unsigned ints, Vivi infers it as an enum without needing the keyword.
+
 ### Basic Usage
 ```c
-enum Color {                        // Auto-increment from 0 or explicit values
+Color :: {                        // Auto-increment from 0 or explicit values
     Red,
     Green,
     Blue
@@ -178,6 +180,17 @@ Color.Green // 1
 Color.Blue  // 2
 ```
 
+### Typed Enums
+If needed, you can force a type for all members of an enum by supplying a type first. Again, `enum` is optional and Vivi will infer if you declare an enum like an enum.
+
+```
+u32 thing := {
+    m,
+    n,
+    o
+}
+```
+
 ### Implicit Selectors
 
 Implicit selectors are enum literals. Proctime sorts and evaluates enums so that you can access their members without their name. They also resolve early in proctime, so they're order independent. They don't have to be capitalized, but it's an easy way to keep track of them.
@@ -185,7 +198,7 @@ Implicit selectors are enum literals. Proctime sorts and evaluates enums so that
 ```
 early :: .HARRY
 
-enum Names {
+enum Names :: {
     TOM,
     DICK,
     HARRY
@@ -215,8 +228,10 @@ u32 {
 ```
 
 ## Structs
+Like enums, the `struct` keyword is optional. Vivi will infer it as a struct if you use it like one.
+
 ```c
-struct Vec2 {           // Typedef type constructor
+struct Vec2 := {        // Typedef type constructor
     i32 x: 0,           // Type declaration is optional, interpreter will infer
     i32 y: 0
 }
@@ -234,15 +249,14 @@ print(b.x)              // 99, copies from source but mutable
 
 ## Struct Methods
 ```c
-// Structs can be declared with {}, no struct keyword needed
-My_Struct := {
+stuff := {
     a: "blep",
-    my_fn: () {
+    fn: () {
         print(self.a)
     }
 }
 
-My_Struct.my_fn() // returns "blep"
+stuff.fn() // returns "blep"
 ```
 
 ## Control Flow
@@ -643,8 +657,6 @@ Phrases must be top level, defined as const, and are hoisted through proctime.
 
 ## Command Line Arguments
 
-`vivi <...> --lexer` Outputs the lexical analysis.
-
-`vivi <...> --ast` Outputs the AST tree.
-
-`vivi --version` To print out the Vivi's version.
+`vivi <...> -lex` Outputs the lexical analysis.
+`vivi <...> -ast` Outputs the AST tree.
+`vivi -v` To print out the Vivi's version.
