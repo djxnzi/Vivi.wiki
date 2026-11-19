@@ -4,7 +4,7 @@
 
 Convention is Hello, Black Mage!
 
-```c
+```jai
 print("Hello, Black Mage!")
 ```
 
@@ -19,24 +19,24 @@ Important: Vivi is not a no ; language. Semicolons optional and useful in single
 
 Type annotation is entirely optional, meaning you can just declare a variable and Vivi will determine what type it is automagically through its inferrence system.
 
-```c
+```jai
 foo := "bar"        // bar is inferred as a string
 ```
 
 If you prefer explicitness, or if Vivi is reading something wrong, you can introduce type annotation into your program.
 
-```c
+```jai
 i32 foo := 1         // i32 is a 32-bit integer
 ```
 
 You can do a bare declaration like so, leaving the value null:
-```c
+```jai
 i32 foo
 ```
 
 There's a few options for type coersion/casting, and some escape hatches for operations in string literals as well.
 
-```c
+```jai
 foo :: "string"
 bar :: 10
 
@@ -59,7 +59,7 @@ z := x + y
 ## Reassignment
 
 Use ``=`` to reassign a value. Variables must first be declared before reassignment.
-```c
+```jai
 i32 foo                 // or i32 foo := 0 to give it a default value
 foo = 5
 ```
@@ -69,7 +69,7 @@ foo = 5
 Typically in languages that use this syntax (Jai, Odin, Zig), ``::`` is immutable comptime declaration, and when used top level is order independent. Since Vivi doesn't really have a traditional "comptime", ``::`` is *proctime* sugar for immutable declaration, whereas ``:=`` is sugar for mutables. You can think of them as the exact same thing though, since they functionally operate the same.
 
 Types:
-```c
+```jai
 rune                    // Same as a char
 string                  // Native string type
 bool                    // 0/1, true/false
@@ -79,7 +79,7 @@ f32, f64                // Doubles, true floats are hard to implement
 ```
 
 You can alias a type easily by assigning a variable to that type. ``int`` and ``float`` are default aliases.
-```c
+```jai
 int := i32
 float := f32
 ```
@@ -102,7 +102,7 @@ a ~= b                // Same result, Thing1Thing2
 
 Vivi has 4 different comment styles, use whichever one you want.
 
-```clike
+```jai
 #
 ;;
 //
@@ -113,7 +113,7 @@ Vivi has 4 different comment styles, use whichever one you want.
 
 Arrays work like Lua tables, the one thing I actually *do* like about lua. They're 0 indexed and can nest.
 
-```c
+```jai
 t := []                             // Empty array instantiation
 t := ["apple", "banana", "orange"]  // Populate an array
 t[0]                                // Returns apple
@@ -139,7 +139,7 @@ i32[10] t := [1,2,3]                // Array initializer also fills every slot (
 
 ## Pointers & References
 
-```c
+```jai
 i32 *p := &x                        // Pointer decl, init from an existing value's address
 Vec2 *vp                            // Bare pointer decl, pointee type checked on later assignment
 &x  &arr[0]  &v.field               // address-of a variable, array element, or struct field
@@ -153,7 +153,7 @@ q := p                              // Copying a pointer copies the address -- b
 
 To work through a pointer, keep the pointer and deref at the point of use. Dereferencing into a binding gives you a duplicate, because := copies arrays/structs like any other assignment:
 
-```c
+```jai
 ap2 := ap                           // auto deref at point of use
 _set(ap2*, 0, 9)
 
@@ -168,7 +168,7 @@ Scalars are unaffected. ``y := p*`` on an i32 copies the int, which is what you 
 Enums are auto enumerated structs in the back end, but they function like regular enums. If no values are supplied to any member, or all values are signed/unsigned ints, Vivi infers it as an enum without needing the keyword.
 
 ### Basic Usage
-```c
+```jai
 Color :: {                        // Auto-increment from 0 or explicit values
     Red,
     Green,
@@ -183,7 +183,7 @@ Color.Blue  // 2
 ### Typed Enums
 If needed, you can force a type for all members of an enum by supplying a type first. Again, `enum` is optional and Vivi will infer if you declare an enum like an enum.
 
-```
+```jai
 u32 thing := {
     m,
     n,
@@ -195,7 +195,7 @@ u32 thing := {
 
 Implicit selectors are enum literals. Proctime sorts and evaluates enums so that you can access their members without their name. They also resolve early in proctime, so they're order independent. They don't have to be capitalized, but it's an easy way to keep track of them.
 
-```
+```jai
 early :: .HARRY
 
 enum Names :: {
@@ -209,7 +209,7 @@ b := .TOM
 ```
 
 If you try to access a selector that exists in multiple enums, runtime will crash cus it can't resolve two names. eg:
-```
+```jai
 [ERROR] Enum Error in main.vivi
  1 |  enum Names { Tom, Dick }
  2 |  enum Cats { Tom, Felix }
@@ -219,7 +219,7 @@ If you try to access a selector that exists in multiple enums, runtime will cras
 
 ## Mass type declaration blocks
 A Vivi original
-```c
+```jai
 u32 {
     a := 1
     b := 2
@@ -230,7 +230,7 @@ u32 {
 ## Structs
 Like enums, the `struct` keyword is optional. Vivi will infer it as a struct if you use it like one.
 
-```c
+```jai
 struct Vec2 := {        // Typedef type constructor
     i32 x: 0,           // Type declaration is optional, interpreter will infer
     i32 y: 0
@@ -248,7 +248,7 @@ print(b.x)              // 99, copies from source but mutable
 ```
 
 ## Struct Methods
-```c
+```jai
 stuff := {
     a: "blep",
     fn: () {
@@ -261,7 +261,7 @@ stuff.fn() // returns "blep"
 
 ## Control Flow
 #### If statements
-```c
+```jai
 if () {...}
     
 if () {
@@ -274,20 +274,20 @@ if () {
 ```
 
 #### Single line If statements, braces optional
-```c
+```jai
 if x print("y")
 ```
 
 #### If as expression
 Returns a value without a `return` keyword
-```c
+```jai
 msg :=  if hp > 50 { "good" } 
         else if hp > 20 { "bad" } 
         else { "almost dead" }
 ```
 
 #### While loops
-```c
+```jai
 while true {...}
 
 i := 1
@@ -297,7 +297,7 @@ while i < 100 {
 ```
 
 #### Versatile For loops
-```c
+```jai
 for 0..10 {...}                // .. Slices, 0 to 10
 for 0..var {...}
 for i := 0; i < 10; i++ {...}  // C Style
@@ -314,7 +314,7 @@ Copped from Jai, they use it/it_value, Vivi uses i/ix for simplicity. There is n
 
 i is the index the for loop reads from the provided list. ix is the index's value. ix semantics are write through, meaning a change to ix reflects on the value that's intended to be edited in the actual thing you're looping over.
 
-```c
+```jai
 for Names {
     println(i)              // Prints the index
     println(ix)             // Prints the value
@@ -322,7 +322,7 @@ for Names {
 ```
 
 #### Break & Continue
-```c
+```jai
 for i := 0; i <= 10; i++ {
     if i == 5 continue
     for j := 0; j <= 10; j++ {
@@ -332,13 +332,13 @@ for i := 0; i <= 10; i++ {
 ```
 
 #### Local/Static
-```c
+```jai
 local           // eg: local i32 x := 0 <-- bound in {} scopes, discarded when exited
 static          // eg: static i32 x := 0 <-- declare once, ignore redeclarations, typical static behavior
 ```
 
 #### Switch Statements
-```c
+```jai
 switch x {
     default:
     "1":
@@ -372,8 +372,19 @@ switch x in arr {
 }
 ```
 
+Vivi also has support for Jai style switch cases.
+```jai
+if check == {
+    1: ...
+    2: ...
+    default: ...
+}
+```
+
 ## Assertions
-```c
+A proper `assert()` keyword is going to be added eventually. For now, Vivi has type matching and `panic()` if you need it.
+
+```jai
 x := "blep"
     
 if (x == string) {
@@ -389,7 +400,7 @@ switch x {
 ```
 
 ## Try/Catch
-```c
+```jai
 try {
     // do something
 } catch (err) {
@@ -399,7 +410,7 @@ try {
 
 ## Defer
 Last in, first out, go style. Future updates will allow for a deferred block statement.
-```c
+```jai
 defer fn()
 ```
 
@@ -409,40 +420,40 @@ defer fn()
 ## Functions, Methods & Lambdas
 
 #### Immutable functions
-```c
+```jai
 name :: () {...}
 ```
 
 #### Mutable/overwritable functions
-```c
+```jai
 name := () {...}
 ```
 
 #### Anonymous functions
 Simply called like so, will autofire.
-```c
+```jai
 (){}
 ```
 
 #### Default args
-```c
+```jai
 name :: (a := "test", b := 1) {...}
 ```
 
 #### Type Annotations in function headers
-```c
+```jai
 name :: (f32 x, rune y) {...}
 ```
 
 You can mix type annotations with default arguments
-```c
+```jai
 name :: (f32 x := 1.0, rune y := "a") {...}
 ```
 
 #### Return types
 Functions are annotated for their return type and are optional. Use ``void`` for no return type. If a return type is declared, that type is enforced in the actual function return. You can also define a custom return type, like a Vec2.
 
-```c
+```jai
 bool name :: () {
     return true
 }
@@ -450,7 +461,7 @@ bool name :: () {
 
 #### Multiple/fallback return types and destructuring
 Use [] to create an array of return types. This is experimental and will be expanded in the future.
-```c
+```jai
 // Currently limited to 2 for testing
 [i32, i32] name :: () {
     return 1, 2
@@ -462,7 +473,7 @@ Use [] to create an array of return types. This is experimental and will be expa
 }
 ```
 
-```c
+```jai
 [i32, i32] divmod :: (a, b) {
     return a / b, a % b
 }
@@ -475,7 +486,7 @@ px, py := Point            // px = 10, py = 20
 #### Private Functions
 Functions embedded into other functions are private by default, but lazily and can be accessed externally. This is experimental and may be deprecated in future versions.
 
-```c
+```jai
 pub :: () {
     priv := (){}              // priv is private to that call frame, not visible by bare name outside it
 }
@@ -489,7 +500,7 @@ h.priv()
 #### Closures
 Closures made inside a loop capture that iteration's value, and use Go's fix. This one isn't fully tested so I'm not comfortable saying this works perfectly yet.
 
-```c
+```jai
 fns := []
 for i := 0; i < 3; i++ {
     fns.push(() { return i })
@@ -499,7 +510,7 @@ print(fns[1]())   // 1
 ```
 
 #### argc/argv provided as program arguments
-```c
+```jai
 vivi .  --int="2"
 void main :: (argc, argv) {...}
 // Variable "int" with a value of 2 accessible in argv
@@ -507,7 +518,7 @@ void main :: (argc, argv) {...}
 
 #### Variadic Functions
 Use ``...`` to signal variadics to Vivi. ``argc`` and ``argv`` are implicit in variadics.
-```c
+```jai
 void f :: (...) {
     print("arg count: " ~ argc)
     for 0..argc {
@@ -518,12 +529,12 @@ void f :: (...) {
 
 Variadics can be annotated to make all values in that variadic the specified type.
 
-```c
+```jai
 void f :: (i32 ...) {...}
 ```
 
 To pass args around, use the `args` keyword, which is interchangeable with `argc` and `argv`.
-```c
+```jai
 variadic :: (...) {
     passthrough(args)
 }
@@ -547,7 +558,7 @@ Parentheses are also optional if the method doesn't take any arguments.
 
 eg: ``var.double()`` can be used as ``var.double`` if ``#method double`` takes no arguments.
 
-```c
+```jai
 #method double :: () {
     return self *= 2
 }
@@ -589,7 +600,7 @@ a.x.double
 ### Lambdas
 
 Examples
-```c
+```jai
 arr := [(){...}, (){...}]                               // array of handlers / dispatch tables
 actions[Op.Update]()                                    // enum index into dispatch table
 {log: (msg){...}, warn: (msg){...}}                     // struct method fields / mixin building
@@ -616,18 +627,18 @@ The current sstandard library includes:
 [Io](https://github.com/djxnzi/Vivi/blob/main/lib/core/io.vivi), [Sys](https://github.com/djxnzi/Vivi/blob/main/lib/core/sys.vivi), [Math](https://github.com/djxnzi/Vivi/blob/main/lib/core/math.vivi), [Time](https://github.com/djxnzi/Vivi/blob/main/lib/core/time.vivi) and [Strings](https://github.com/djxnzi/Vivi/blob/main/lib/core/strings.vivi).
 [_base.vivi](https://github.com/djxnzi/Vivi/blob/main/lib/core/_base.vivi) is autoloaded into every program, no need to import it.
 
-```c
+```jai
 #import "Io"
 #import "libs/test.vivi"
 ```
 
 All libraries are imported flat with global scope unless the "as" keyword is used
-```c
+```jai
 #import "Strings" as s
 ```
 
 No function overloading, but you can shadow library functions locally, or you can just hack it/patch it/delete it/replace it. I literally don't care how you use it, the core libs aren't sacred.
-```c
+```jai
 #import "Math" as math
 
 // eg: math.pow()
@@ -640,7 +651,7 @@ math.pow = () {
 #### Phrases
 Phrases are used for grammar extension.
 
-```c
+```jai
 #phrase [ret] name :: (sig) { body }
 #phrase i32 inc :: (i32 x) { return x + 1 }
 
