@@ -374,10 +374,26 @@ switch x in arr {
 
 Vivi also has support for Jai style switch cases.
 ```jai
-if check == {
+if x == {
     1: ...
     2: ...
     default: ...
+}
+
+// Jai switches even work for something weird like this
+if Point(1, 2) == {
+    Point:
+        println("type match Point")
+    default:
+        println("not a point")
+}
+
+// They also work for `in` cases
+if n in [1, 2, 3] == {
+    2:
+        println("switch in: member 2")
+    default:
+        println("nope")
 }
 ```
 
