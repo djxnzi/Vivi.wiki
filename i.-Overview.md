@@ -372,7 +372,7 @@ switch x in arr {
 }
 ```
 
-Vivi also has support for Jai style switch cases.
+Vivi also has experimental support for Jai style switch cases. These are NOT up to Jai spec, if you port code from Vivi to Jai, expect to refactor some if cases.
 ```jai
 if x == {
     1: ...
