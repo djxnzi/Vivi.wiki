@@ -147,6 +147,36 @@ capture(cmd)                     // Run cmd and return [exit code, stdout as a s
 feed(cmd, text)                  // Run cmd with text as its stdin; returns the exit code
 pipe(left, right)                // left | right; returns right's exit code
 redirect(cmd, path)              // cmd > path
+
+// Syscalls
+syscall(n, a:=0, b:=0, c:=0, d:=0, e:=0, f:=0) -> i32
+ioctl(fd, req, arg:=0) -> i32
+
+// Fs
+list_dir(path) -> array                 // Names in a directory (without . and ..), null on error
+is_dir(path) -> bool                    // True if the path is a directory
+get_cwd() -> string                     // Current working directory, null on error
+abs_dir(path) -> string                 // Resolves to absolute path, collapses .. and .
+expand_path(path) -> string             // Replaces ~ with the home directory path
+
+// Terminal Size
+update_size(fd:=1) -> [cols, rows]      // Refreshes cached size, falls back to stdin/stderr
+term_size(fd:=1) -> [cols, rows]        // Alias for update_size()
+
+// Termios
+tty_is(fd:=0) -> bool                   // True if fd is a valid tty
+termios_get(fd, buf) -> i32             // Read terminal attributes into a malloc'd buffer
+termios_set(fd, buf, when:=0) -> i32    // Apply terminal attributes
+tty_raw(fd:=0) -> bool                  // Disables echo, canonical mode, and signals
+tty_restore(fd:=0) -> bool              // Restores the original termios state
+tty_echo(on, fd:=0) -> bool             // Toggle terminal echo
+tty_canon(on, fd:=0) -> bool            // Toggle canonical (line-buffered) mode
+
+// Signals (SIGWINCH)
+sigwinch_init() -> bool                 // Blocks SIGWINCH and opens a signalfd
+sigwinch_pending() -> bool              // True if the terminal was resized since last check
+sigwinch_poll() -> bool                 // Calls sigwinch_pending(), then update_size() if true
+sigwinch_close() -> void                // Closes the signalfd and unblocks the signal
 ```
 
 #### Json
