@@ -661,7 +661,7 @@ You can also import every page in a library by just calling its root
 
 No function overloading, but you can shadow library functions locally, or you can just hack it/patch it/delete it/replace it. I literally don't care how you use it, the core libs aren't sacred.
 ```jai
-#import "Math" as math
+#import "core/math" as math
 
 // eg: math.pow()
 
