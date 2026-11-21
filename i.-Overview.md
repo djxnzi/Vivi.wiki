@@ -645,13 +645,18 @@ The current sstandard library includes:
 [_base.vivi](https://github.com/djxnzi/Vivi/blob/main/lib/core/_base.vivi) is autoloaded into every program, no need to import it.
 
 ```jai
-#import "Io"
+#import "core/io"
 #import "libs/test.vivi"
 ```
 
 All libraries are imported flat with global scope unless the "as" keyword is used
 ```jai
-#import "Strings" as s
+#import "core/strings" as s
+```
+
+You can also import every page in a library by just calling its root
+```jai
+#import "core" // Imports everything in lib/core
 ```
 
 No function overloading, but you can shadow library functions locally, or you can just hack it/patch it/delete it/replace it. I literally don't care how you use it, the core libs aren't sacred.
