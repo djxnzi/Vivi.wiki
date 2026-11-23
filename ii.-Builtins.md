@@ -65,18 +65,6 @@ Wrap them in a function to pass it around and make it visible everywhere, includ
 #### _base.vivi
 This file is auto included in every program and needs no #import
 ```c
-malloc(size) -> int              // returns the address of a block of at least size bytes
-free(ptr)                        // currently a no-op, memory is not reused yet
-memcpy(dst, src, n)              // wrapper around _memcpy
-
-exit(code)
-panic(str)
-timestamp()
-traceback()
-rand()
-seed(n)
-hash(str)
-
 bool(v)
 i8(v)
 i16(v)
@@ -91,6 +79,36 @@ f64(v)
 rune(v)
 string(v)
 cast(*v, type)
+
+timestamp()
+traceback()
+seed(n)
+rand()
+sleep(n)
+get_at(v, i)
+set_at(*a, v, i)
+
+fprintf(fd, fmt, ...)
+fprint(fd, ...)
+
+// These go through the regular stdout
+print(...)                       // No newline
+println(...)                     // Provides a free newline
+printf(...)                      // %x (int)
+                                 // %d (double)
+                                 // %s (string)
+                                 // %c (rune)
+
+// These go through stderr
+eprint(...)                      // No newline
+eprintln(...)                    // Provides a free newline
+eprintf(...)                     // %x (int)
+                                 // %d (double)
+                                 // %s (string)
+                                 // %c (rune)
+
+exit(code)
+panic(str)
 
 #method len()
 #method char_at(i)
@@ -116,23 +134,12 @@ cursor_show()
 input(prompt)
 read_line() -> string
 
-// These go through the regular stdout
-print(...)                       // No newline
-println(...)                     // Provides a free newline
-printf(...)                      // %x (int)
-                                 // %d (double)
-                                 // %s (string)
-                                 // %c (rune)
-
-// These go through stderr
-eprint(...)                      // No newline
-eprintln(...)                    // Provides a free newline
-eprintf(...)                     // %x (int)
-                                 // %d (double)
-                                 // %s (string)
-                                 // %c (rune)
-    
 // File handling
+fopen(path, mode)
+fread(fd, chunk_size)
+fwrite(fd, str)
+fclose(fd)
+
 file_exists(path) -> bool
 file_lines(path) -> array
 file_read(path) -> text
@@ -177,6 +184,24 @@ sigwinch_init() -> bool                 // Blocks SIGWINCH and opens a signalfd
 sigwinch_pending() -> bool              // True if the terminal was resized since last check
 sigwinch_poll() -> bool                 // Calls sigwinch_pending(), then update_size() if true
 sigwinch_close() -> void                // Closes the signalfd and unblocks the signal
+```
+
+#### Memory
+```c
+mmap(size)
+munmap(addr, size)
+peek(addr)
+poke(addr, byte)
+memcpy(dst, src, n)
+
+mem_read64(p)
+mem_write64(p, v)
+mem_insert_large(p)
+mem_release(p, size)
+mem_take_large(size)
+
+malloc(size) -> int              // returns the address of a block of at least size bytes
+free(ptr)
 ```
 
 #### Json
