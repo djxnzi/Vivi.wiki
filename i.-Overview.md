@@ -89,13 +89,18 @@ float := f32
 On top of that, there's also the typical `=, ==, !, +, -, *, /, %, +=, -=, *=, /=, %=, ++, --, x?y:z (ternary), .. (slice), | (union), >, >=, <, <=` as well as some bitwise operators `&, | (fallback operator, and doubles as bitwise or on context), ^, <<, >>, ~, ~=` etc.
 
 `~` Is used for concatenation,, and you can additionally use `~=` to avoid the verboseness of something like
-```c
+```jai
 string a := "Thing1"
 string b := "Thing2"
 a = a ~ b             // Thing1Thing2
 
 // Use ~= instead
 a ~= b                // Same result, Thing1Thing2
+```
+
+Interpolation escaping is supported, and the list of escaped characters will grow in the future.
+```jai
+println("These are \{ escaped \} brackets.")
 ```
 
 ## Comments
@@ -211,8 +216,8 @@ b := .TOM
 If you try to access a selector that exists in multiple enums, runtime will crash cus it can't resolve two names. eg:
 ```jai
 [ERROR] Enum Error in main.vivi
- 1 |  enum Names { Tom, Dick }
- 2 |  enum Cats { Tom, Felix }
+ 1 |  enum Names :: { Tom, Dick }
+ 2 |  enum Cats :: { Tom, Felix }
  3 |  x := .Tom
    |       ˆ '.Tom' matches more than one enum.
 ```
@@ -312,12 +317,20 @@ for key, value in struct {
 #### Free Iterator Values
 Copped from Jai, they use it/it_value, Vivi uses i/ix for simplicity. There is no depth checking, so nested for loops don't check i/ix.
 
-i is the index the for loop reads from the provided list. ix is the index's value. ix semantics are write through, meaning a change to ix reflects on the value that's intended to be edited in the actual thing you're looping over.
+i is the index the for loop reads from the provided list. ix is the index's value. `ix` is write back, meaning a change to ix reflects on the value that's intended to be edited in the actual thing you're looping over.
 
 ```jai
 for Names {
     println(i)              // Prints the index
     println(ix)             // Prints the value
+}
+```
+
+In ranged loops, `i` is the 0 based iteration count, just like you'd typically use it. `ix` is the current number.
+```jai
+for 0..10 {
+    print("{i} is the iterator")
+    print("{ix} is the current number")
 }
 ```
 
@@ -357,7 +370,7 @@ switch x {
         ...
 }
 
-// Fallthroughs
+// Currently an empty selector doesn't automatically fallthrough, so you have to use the fallthrough keyword
 switch x {
     1:
         print("blep")
@@ -369,11 +382,12 @@ switch x {
 switch x in arr {
     1:
     2:
+    default: // if x isn't in arr, this is the only thing that fires
 }
 ```
 
 #### If Cases
-Vivi also has experimental support for Jai style if cases. These are NOT up to Jai spec, if you port code from Vivi to Jai, expect to refactor some if cases. I don't even know what Jai is calling these, I assume `switch` or `if case`.
+Vivi also has experimental support for Jai style if cases. These are NOT up to Jai spec, if you port code from Vivi to Jai, expect to refactor some if cases. I don't even know what Jai is calling these, I assume `switch` or `if case`. Everything about them is functionally the same as a regular switch though, besides the header.
 ```jai
 if x == {
     1: ...
@@ -426,7 +440,7 @@ try {
 ```
 
 ## Defer
-Last in, first out, go style. Future updates will allow for a deferred block statement.
+Last in, first out, go style. Future updates will allow for a deferred block statement. Top level defers run after main().
 ```jai
 defer fn()
 ```
@@ -569,7 +583,7 @@ passthrough :: (...) {
 ### Methods
 You can define a method as a chained accessor using the ``#method`` directive.
 
-Methods use an implicit ``self`` to mutate the variable the method is acting on, and can be promoted to and demoted from a method on reassignment. ``self`` does NOT mean these are objects, it's just self referential shorthand.
+Methods use an implicit ``self`` to mutate the variable the method is acting on, and can be promoted to and demoted from a method on reassignment. ``self`` does NOT mean these are objects, it's just self referential shorthand. ``self`` is always write back.
 
 Parentheses are also optional if the method doesn't take any arguments.
 
@@ -632,8 +646,6 @@ tasks := [(){return compute()}]; tasks[0]()             // lazy/deferred computa
 ### Directives
 
 #### #import
-> [!Note]
-> ``::`` hoisting is currently broken on imports, but they should still import and execute linearly and work more or less as expected. If you encounter undefined errors, this is why.
 
 Vivi differentiates standard library imports with project level imports if it detects ``(*/)*.vivi`` in the string. Vivi's standard library is included from ``/lib/core``.
 
@@ -641,8 +653,14 @@ Import the standard library with as Uppercase.
 
 The current sstandard library includes:
 
-[Io](https://github.com/djxnzi/Vivi/blob/main/lib/core/io.vivi), [Sys](https://github.com/djxnzi/Vivi/blob/main/lib/core/sys.vivi), [Math](https://github.com/djxnzi/Vivi/blob/main/lib/core/math.vivi), [Time](https://github.com/djxnzi/Vivi/blob/main/lib/core/time.vivi) and [Strings](https://github.com/djxnzi/Vivi/blob/main/lib/core/strings.vivi).
-[_base.vivi](https://github.com/djxnzi/Vivi/blob/main/lib/core/_base.vivi) is autoloaded into every program, no need to import it.
+[Io](https://github.com/djxnzi/Vivi/blob/main/lib/core/io.vivi),
+[Sys](https://github.com/djxnzi/Vivi/blob/main/lib/core/sys.vivi),
+[Math](https://github.com/djxnzi/Vivi/blob/main/lib/core/math.vivi),
+[Time](https://github.com/djxnzi/Vivi/blob/main/lib/core/time.vivi),
+[Json](https://github.com/djxnzi/Vivi/blob/main/lib/core/json.vivi),
+[Memory](https://github.com/djxnzi/Vivi/blob/main/lib/core/memory.vivi),
+[Strings](https://github.com/djxnzi/Vivi/blob/main/lib/core/strings.vivi),
+and [_base.vivi](https://github.com/djxnzi/Vivi/blob/main/lib/core/_base.vivi), which is autoloaded into every program, no need to import it.
 
 ```jai
 #import "core/io"
@@ -667,6 +685,17 @@ No function overloading, but you can shadow library functions locally, or you ca
 
 math.pow = () {
     // whatever
+}
+```
+
+#### Scopes
+`#scope` can be set with local/global and takes a block. Global has no function right now, but it's a placeholder for modules. Scopes don't bleed past the imported module.
+
+```jai
+#scope local {
+    #import "core/math"
+    a :: 1
+    b :: 2
 }
 ```
 
