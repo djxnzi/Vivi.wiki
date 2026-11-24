@@ -493,9 +493,9 @@ bool name :: () {
 #### Multiple/fallback return types and destructuring
 Use [] to create an array of return types. This is experimental and will be expanded in the future.
 ```jai
-// Currently limited to 2 for testing
-[i32, i32] name :: () {
-    return 1, 2
+// Multiple return types
+[i32, i32, i32] name :: () {
+    return 1, 2, 3
 }
 
 // Fallback
