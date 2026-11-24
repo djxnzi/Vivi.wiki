@@ -2,19 +2,19 @@
 
 This part is **extremely** underspec'd and is mostly just a list of functions. This will be improved in the future.
 
-#### src/builtins.c
+#### src/builtins.cpp
 
 ```c
 _write(fd, string) -> i32
 _exit(code)
 _traceback() -> string
-_clock() -> f64
+_timestamp() -> f64
 _rand() -> i32
 _len(v) -> u32
 _get(v, i)
-_set(a, i, v)
+_set(arr, i, v)
 _trunc(a, n)
-_cast(v, "type")
+_cast(v, "type", "mode")                        // "mode" accepts "", "wrap", and "clamp"
 _read(fd, n) -> string
 _open(path, mode) -> fd
 _close(fd)
@@ -23,6 +23,9 @@ _seed(n)
 _pipe() -> [rfd, wfd]
 _spawn(cmd, in, out, err) -> pid
 _wait(pid) -> i32
+_sleep(float)
+
+_exec(rax, rdi, rsi, rdx, r10, r8, r9) -> rax
 
 _open(path, "mode")                // r, w, rw, standard stuff
 _read(fd, chunk_size)
@@ -30,12 +33,9 @@ _write(fd, "string") -> stdout     // flushed per write, fd 2 -> stderr
 
 _run(cmd) -> exit_code             // returns the exit code (128+signal if killed) and flushes first so child output stays ordered
 
-_get(v, i)
-_set(i, len, v) 
-
 _mmap(size) -> int                 // address, or null on failure
 _munmap(addr, size)
-_peek(addr) -> int                 // one byte, 0-255
+_peek(addr) -> int
 _poke(addr, byte)
 _memcpy(dst, src, n)
 ```
@@ -86,7 +86,7 @@ seed(n)
 rand()
 sleep(n)
 get_at(v, i)
-set_at(*a, v, i)
+set_at(*arr, i, v)
 
 fprintf(fd, fmt, ...)
 fprint(fd, ...)
@@ -95,17 +95,19 @@ fprint(fd, ...)
 print(...)                       // No newline
 println(...)                     // Provides a free newline
 printf(...)                      // %x (int)
-                                 // %d (double)
+                                 // %d (decimal int)
                                  // %s (string)
                                  // %c (rune)
+                                 // %% (escape %)
 
 // These go through stderr
 eprint(...)                      // No newline
 eprintln(...)                    // Provides a free newline
 eprintf(...)                     // %x (int)
-                                 // %d (double)
+                                 // %d (decimal int)
                                  // %s (string)
                                  // %c (rune)
+                                 // %% (escape %)
 
 exit(code)
 panic(str)
@@ -149,41 +151,54 @@ file_append(path, text)
 
 #### Sys
 ```c
+_cstr()
+_peek_n()
+_poke_n()
+_has_prefix()
+_split_path()
+SysState()
+
 run(cmd)                         // Run cmd with the script's own stdin/stdout/stderr; returns the exit code
+
+exec(n, a:=0, b:=0, c:=0, d:=0, e:=0, f:=0) -> i32      // arg[0] rax is the syscall number
+                                                        // arg[1] rdi is the hint address
+                                                        // arg[2] rsi the length, the number of bytes to map
+                                                        // arg[3] rdx is memory protection flags
+                                                        // arg[4] r10 is visibility flags
+                                                        // arg[5] r8 is fd, the file descriptor
+                                                        // arg[6] r9 is the offset in the file
+                                                
+// _exec() effectively runs a list of assembly instructions to the kernel
+mov rax, 1          ; Syscall number: 1 is sys_write on x86-64
+mov rdi, 1          ; Arg 1 (fd): 1 is stdout
+mov rsi, msg        ; Arg 2 (buf): memory address of the string
+mov rdx, 14         ; Arg 3 (count): length of the string
+syscall             ; Trigger the kernel transition
+
+// If success >= 0, it returns everything inside rax
+// For a list of negative error codes (-1), see https://gist.github.com/greggyNapalm/2413028
+
 capture(cmd)                     // Run cmd and return [exit code, stdout as a string]
 feed(cmd, text)                  // Run cmd with text as its stdin; returns the exit code
 pipe(left, right)                // left | right; returns right's exit code
 redirect(cmd, path)              // cmd > path
 
-// Syscalls
-syscall(n, a:=0, b:=0, c:=0, d:=0, e:=0, f:=0) -> i32
-ioctl(fd, req, arg:=0) -> i32
-
-// Fs
-list_dir(path) -> array                 // Names in a directory (without . and ..), null on error
-is_dir(path) -> bool                    // True if the path is a directory
-get_cwd() -> string                     // Current working directory, null on error
-abs_dir(path) -> string                 // Resolves to absolute path, collapses .. and .
-expand_path(path) -> string             // Replaces ~ with the home directory path
+#method get_cwd() ->                    // Current working directory, null on error
+#method is_dir(path) ->                 // True if the path is a directory
+#method list_dir(path) -> array         // Names in a directory (without . and ..), null on error
+#method expand_path(path) -> string     // Replaces ~ with the home directory path
+#method abs_dir(path) -> string         // Resolves to absolute path, collapses .. and .
 
 // Terminal Size
-update_size(fd:=1) -> [cols, rows]      // Refreshes cached size, falls back to stdin/stderr
-term_size(fd:=1) -> [cols, rows]        // Alias for update_size()
+#method term_size(fd:=1) -> [cols, rows] // Alias for update_size()
+#method tty_raw(fd:=0) -> bool           // Disables echo, canonical mode, and signals
+#method tty_restore(fd:=0) -> bool       // Restores the original termios state
 
-// Termios
-tty_is(fd:=0) -> bool                   // True if fd is a valid tty
-termios_get(fd, buf) -> i32             // Read terminal attributes into a malloc'd buffer
-termios_set(fd, buf, when:=0) -> i32    // Apply terminal attributes
-tty_raw(fd:=0) -> bool                  // Disables echo, canonical mode, and signals
-tty_restore(fd:=0) -> bool              // Restores the original termios state
-tty_echo(on, fd:=0) -> bool             // Toggle terminal echo
-tty_canon(on, fd:=0) -> bool            // Toggle canonical (line-buffered) mode
 
 // Signals (SIGWINCH)
-sigwinch_init() -> bool                 // Blocks SIGWINCH and opens a signalfd
-sigwinch_pending() -> bool              // True if the terminal was resized since last check
-sigwinch_poll() -> bool                 // Calls sigwinch_pending(), then update_size() if true
-sigwinch_close() -> void                // Closes the signalfd and unblocks the signal
+#method sigwinch_init() -> bool          // Blocks SIGWINCH and opens a signalfd
+#method sigwinch_poll() -> bool          // Calls sigwinch_pending(), then update_size() if true
+#method sigwinch_close() -> void         // Closes the signalfd and unblocks the signal
 ```
 
 #### Memory
@@ -206,7 +221,7 @@ free(ptr)
 
 #### Json
 ```c
-#import "Json"                   // lib/core/json.vivi
+#import "core/json"                   // lib/core/json.vivi
 
 json_parse(text) -> value        // returns null on bad input, see json_error()
 json_parse_strict(text) -> value // same, but panic()s on bad input (can't be caught)
