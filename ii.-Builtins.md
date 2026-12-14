@@ -8,7 +8,7 @@ This part is **extremely** underspec'd and is mostly just a list of functions. T
 _write(fd, string) -> i32
 _exit(code)
 _traceback() -> string
-_timestamp() -> f64
+_clock(mode) -> f64
 _rand() -> i32
 _len(v) -> u32
 _get(v, i)
@@ -80,7 +80,6 @@ rune(v)
 string(v)
 cast(*v, type)
 
-timestamp()
 traceback()
 seed(n)
 rand()
@@ -332,6 +331,7 @@ erfc(x)
 
 #### Time
 ```c
+clock(mode)                             // Accepts enum from Clock, .TIMESTAMP or .MONOTONIC
 now()
 dt(time)
 dateTime(time, base_offset)
